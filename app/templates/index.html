@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PharmaOps | Inventory Management</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div id="login-overlay" class="login-overlay">
+    <div class="login-card">
+        <div class="brand-icon login-brand">P</div>
+        <h2>PharmaOps Sign In</h2>
+        <p>Use your Admin or Staff account.</p>
+        <form id="login-form">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" autocomplete="username" required>
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <button class="primary-btn login-submit" type="submit">Sign In</button>
+        </form>
+        <p id="login-error" class="login-error"></p>
+    </div>
+</div>
+
+<div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">P</div>
+            <div>
+                <h2>PharmaOps</h2>
+                <small>Inventory Management</small>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav>
+            <button class="nav-item active" data-page="dashboard">
+                <span>▦</span> Dashboard
+            </button>
+
+            <button class="nav-item" data-page="medicines">
+                <span>✚</span> Medicines
+            </button>
+
+            <button class="nav-item" data-page="suppliers">
+                <span>♙</span> Suppliers
+            </button>
+
+            <button class="nav-item" data-page="batches">
+                <span>▤</span> Batches
+            </button>
+
+            <button class="nav-item" data-page="stock">
+                <span>↕</span> Stock Movements
+            </button>
+
+            <button class="nav-item" data-page="alerts">
+                <span>♧</span> Alerts
+            </button>
+
+            <button class="nav-item" data-page="health">
+                <span>♥</span> System Health
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="status-dot"></div>
+            PharmaOps System
+            <small>Inventory Platform</small>
+        </div>
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h3 id="page-heading">Dashboard</h3>
+                <p>Healthcare Inventory Management System</p>
+            </div>
+
+            <div class="topbar-right">
+                <span class="online-indicator">● System</span>
+                <span id="current-user-label" class="current-user-label"></span>
+                <button id="logout-button" class="secondary-btn" type="button">Logout</button>
+                <div class="profile" id="profile-avatar">P</div>
+            </div>
+        </header>
+
+
+        <div class="content">
+
+            <!-- DASHBOARD -->
+            <section id="dashboard" class="page active">
+
+                <div class="welcome">
+                    <div>
+                        <h1>Welcome to PharmaOps</h1>
+                        <p>Manage medicines, suppliers and inventory in one place.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="refreshDashboard()">
+                        ↻ Refresh Data
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">✚</div>
+                        <p>Total Medicines</p>
+                        <h2 id="medicine-count">--</h2>
+                        <small>Registered medicines</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon purple">♙</div>
+                        <p>Total Suppliers</p>
+                        <h2 id="supplier-count">--</h2>
+                        <small>Registered suppliers</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">▤</div>
+                        <p>Total Batches</p>
+                        <h2 id="batch-count">--</h2>
+                        <small>Medicine batches</small>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">♧</div>
+                        <p>Active Alerts</p>
+                        <h2 id="alert-count">--</h2>
+                        <small>Inventory notifications</small>
+                    </div>
+
+                </div>
+
+                <div class="content-grid">
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>Recent Medicines</h3>
+                                <p>Recently registered medicines</p>
+                            </div>
+
+                            <button class="text-btn"
+                                    onclick="showPage('medicines')">
+                                View All →
+                            </button>
+                        </div>
+
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Medicine</th>
+                                        <th>Category</th>
+                                        <th>Manufacturer</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboard-medicines">
+                                    <tr>
+                                        <td colspan="3">Loading...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel health-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h3>System Status</h3>
+                                <p>Backend connectivity</p>
+                            </div>
+                        </div>
+
+                        <div id="dashboard-health">
+                            Checking system...
+                        </div>
+
+                        <button class="secondary-btn"
+                                onclick="showPage('health')">
+                            View System Health
+                        </button>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- MEDICINES -->
+            <section id="medicines" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Medicine Management</h2>
+                        <p>Add and view pharmaceutical products.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="toggleForm('medicine-form')">
+                        + Add Medicine
+                    </button>
+                </div>
+
+                <div class="panel form-panel hidden" id="medicine-form">
+
+                    <h3>Add New Medicine</h3>
+
+                    <form id="add-medicine-form">
+
+                        <div class="form-grid">
+
+                            <div>
+                                <label>Medicine Name *</label>
+                                <input name="name" required
+                                       placeholder="Paracetamol">
+                            </div>
+
+                            <div>
+                                <label>Generic Name</label>
+                                <input name="generic_name"
+                                       placeholder="Acetaminophen">
+                            </div>
+
+                            <div>
+                                <label>Category</label>
+                                <input name="category"
+                                       placeholder="Pain Relief">
+                            </div>
+
+                            <div>
+                                <label>Manufacturer</label>
+                                <input name="manufacturer"
+                                       placeholder="PharmaCare">
+                            </div>
+
+                            <div>
+                                <label>Reorder Level</label>
+                                <input name="reorder_level"
+                                       type="number" min="0"
+                                       value="10">
+                            </div>
+
+                            <div>
+                                <label>Supplier ID (Optional)</label>
+                                <input name="supplier_id"
+                                       type="number" min="1"
+                                       placeholder="Supplier ID">
+                            </div>
+
+                        </div>
+
+                        <button class="primary-btn" type="submit">
+                            Save Medicine
+                        </button>
+
+                        <button class="secondary-btn" type="button"
+                                onclick="toggleForm('medicine-form')">
+                            Cancel
+                        </button>
+
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Medicine List</h3>
+                        <button class="text-btn"
+                                onclick="loadMedicines()">↻ Refresh</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Generic Name</th>
+                                    <th>Category</th>
+                                    <th>Manufacturer</th>
+                                    <th>Reorder Level</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicine-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- SUPPLIERS -->
+            <section id="suppliers" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Supplier Management</h2>
+                        <p>Manage pharmaceutical suppliers.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="toggleForm('supplier-form')">
+                        + Add Supplier
+                    </button>
+                </div>
+
+                <div class="panel form-panel hidden" id="supplier-form">
+
+                    <h3>Add New Supplier</h3>
+
+                    <form id="add-supplier-form">
+
+                        <div class="form-grid">
+
+                            <div>
+                                <label>Supplier Name *</label>
+                                <input name="name" required
+                                       placeholder="ABC Pharma Distributors">
+                            </div>
+
+                            <div>
+                                <label>Email</label>
+                                <input name="email" type="email"
+                                       placeholder="supplier@example.com">
+                            </div>
+
+                            <div>
+                                <label>Phone</label>
+                                <input name="phone"
+                                       placeholder="9876543210">
+                            </div>
+
+                            <div>
+                                <label>Address</label>
+                                <input name="address"
+                                       placeholder="Hyderabad">
+                            </div>
+
+                        </div>
+
+                        <button class="primary-btn" type="submit">
+                            Save Supplier
+                        </button>
+
+                        <button class="secondary-btn" type="button"
+                                onclick="toggleForm('supplier-form')">
+                            Cancel
+                        </button>
+
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Supplier List</h3>
+                        <button class="text-btn"
+                                onclick="loadSuppliers()">↻ Refresh</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Address</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplier-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- BATCHES -->
+            <section id="batches" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Batch Management</h2>
+                        <p>Manage medicine batches and expiry dates.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="toggleForm('batch-form')">
+                        + Add Batch
+                    </button>
+                </div>
+
+                <div class="panel form-panel hidden" id="batch-form">
+
+                    <h3>Add New Batch</h3>
+
+                    <form id="add-batch-form">
+
+                        <div class="form-grid">
+
+                            <div>
+                                <label>Medicine ID *</label>
+                                <input name="medicine_id" type="number"
+                                       min="1" required>
+                            </div>
+
+                            <div>
+                                <label>Batch Number *</label>
+                                <input name="batch_number" required
+                                       placeholder="PARA-BATCH-002">
+                            </div>
+
+                            <div>
+                                <label>Initial Quantity *</label>
+                                <input name="quantity" type="number"
+                                       min="0" required>
+                            </div>
+
+                            <div>
+                                <label>Expiry Date *</label>
+                                <input name="expiry_date" type="date"
+                                       required>
+                            </div>
+
+                        </div>
+
+                        <button class="primary-btn" type="submit">
+                            Save Batch
+                        </button>
+
+                        <button class="secondary-btn" type="button"
+                                onclick="toggleForm('batch-form')">
+                            Cancel
+                        </button>
+
+                    </form>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <h3>Batch List</h3>
+                        <button class="text-btn"
+                                onclick="loadBatches()">↻ Refresh</button>
+                    </div>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Medicine</th>
+                                    <th>Batch Number</th>
+                                    <th>Quantity</th>
+                                    <th>Expiry Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="batch-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- STOCK -->
+            <section id="stock" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Stock Movements</h2>
+                        <p>View inventory stock transaction history.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="loadMovements()">
+                        ↻ Refresh
+                    </button>
+                </div>
+
+                <div class="panel">
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Medicine</th>
+                                    <th>Batch</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>User</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movement-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- ALERTS -->
+            <section id="alerts" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Inventory Alerts</h2>
+                        <p>Monitor low stock and medicine expiry.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="refreshAlerts()">
+                        ↻ Refresh Alerts
+                    </button>
+                </div>
+
+                <div class="panel">
+                    <div class="stats-grid alert-stats">
+                        <div class="stat-card">
+                            <p>Active Alerts</p>
+                            <h2 id="active-alerts">--</h2>
+                        </div>
+                        <div class="stat-card">
+                            <p>Low Stock</p>
+                            <h2 id="low-stock">--</h2>
+                        </div>
+                        <div class="stat-card">
+                            <p>Expired</p>
+                            <h2 id="expired">--</h2>
+                        </div>
+                        <div class="stat-card">
+                            <p>Expiry Soon</p>
+                            <h2 id="expiry-soon">--</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Alert Records</h3>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Medicine ID</th>
+                                    <th>Alert Type</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="alert-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+
+
+            <!-- SYSTEM HEALTH -->
+            <section id="health" class="page">
+
+                <div class="section-heading">
+                    <div>
+                        <h2>System Health</h2>
+                        <p>Monitor PharmaOps backend and database.</p>
+                    </div>
+
+                    <button class="primary-btn"
+                            onclick="loadHealth()">
+                        ↻ Check Health
+                    </button>
+                </div>
+
+                <div class="panel health-detail" id="health-details">
+                    Checking system status...
+                </div>
+
+            </section>
+
+        </div>
+
+        <footer>
+            PharmaOps © 2026 | Healthcare Inventory Management System
+        </footer>
+
+    </main>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
