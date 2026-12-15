@@ -36,3 +36,24 @@ def test_current_user_requires_login(client):
     response = client.get("/api/auth/me")
 
     assert response.status_code == 401
+
+
+def test_create_admin_cli(app):
+    runner = app.test_cli_runner()
+    result = runner.invoke(
+        args=["create-admin"],
+        input=(
+            "bootstrap-admin\n"
+            "bootstrap-admin@example.test\n"
+            "A-secure-test-password-123!\n"
+            "A-secure-test-password-123!\n"
+        ),
+    )
+
+    assert result.exit_code == 0
+    assert "Administrator account created." in result.output
+
+    with app.app_context():
+        admin = User.query.filter_by(username="bootstrap-admin").one()
+        assert admin.role == "Admin"
+        assert admin.password_hash != "A-secure-test-password-123!"

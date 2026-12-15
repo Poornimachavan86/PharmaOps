@@ -37,6 +37,23 @@ docker run --name pharmaops -p 5000:5000 `
   pharmaops:local
 ```
 
+## Deploy to Render
+
+The Blueprint uses Render's Starter web service plan because persistent disks
+are required to retain the SQLite database across deploys. Review Render's
+current pricing before creating the service.
+
+1. Connect the GitHub repository to Render and create a Blueprint from `render.yaml`.
+2. The Blueprint uses a persistent disk for SQLite and generates `SECRET_KEY`.
+3. After the first deploy, open the service Shell and run:
+
+   ```sh
+   flask --app run.py create-admin
+   ```
+
+   Use a unique username, email, and a password of at least 12 characters.
+4. Verify the deployed service at `/health`.
+
 ## Roles
 
 - **Admin**: Create, update, and deactivate medicines, suppliers, batches, and alerts.
