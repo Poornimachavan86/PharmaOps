@@ -32,11 +32,16 @@ def test_health_endpoint(client):
     assert data["status"] == "healthy"
 
 
-def test_stock_movements_endpoint(client):
+def test_stock_movements_endpoint_requires_login(client):
     response = client.get("/api/stock-movements")
 
-    # Stock movement history requires authentication.
     assert response.status_code == 401
+
+
+def test_medicines_endpoint(client):
+    response = client.get("/api/medicines")
+
+    assert response.status_code == 200
 
 
 def test_suppliers_endpoint(client):
@@ -64,9 +69,6 @@ def test_alert_summary_endpoint(client):
 
 
 def test_login_endpoint_exists(app):
-    rules = [
-        rule.rule
-        for rule in app.url_map.iter_rules()
-    ]
+    rules = [rule.rule for rule in app.url_map.iter_rules()]
 
     assert "/api/auth/login" in rules

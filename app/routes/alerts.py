@@ -5,7 +5,7 @@ from flask import Blueprint, jsonify, request
 
 from app.extensions import db
 from app.models import Alert, Medicine, Batch
-from app.security import admin_required
+from app.security import admin_required, login_required
 
 
 alerts_bp = Blueprint(

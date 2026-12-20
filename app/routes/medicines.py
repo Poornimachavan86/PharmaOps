@@ -4,7 +4,7 @@ from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Medicine, Supplier
-from app.security import admin_required
+from app.security import admin_required, login_required
 
 
 medicines_bp = Blueprint(

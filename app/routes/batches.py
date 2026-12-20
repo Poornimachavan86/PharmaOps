@@ -4,7 +4,7 @@ from flask import Blueprint, jsonify, request
 
 from app.extensions import db
 from app.models import Batch, Medicine
-from app.security import admin_required
+from app.security import admin_required, login_required
 
 
 batches_bp = Blueprint(

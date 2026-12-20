@@ -3,7 +3,7 @@ from flask import Blueprint, request, jsonify
 
 from app.extensions import db
 from app.models import Supplier, Medicine
-from app.security import admin_required
+from app.security import admin_required, login_required
 
 
 suppliers_bp = Blueprint(
