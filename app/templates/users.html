@@ -3,7 +3,7 @@
 <style>body{font:15px sans-serif;background:#eaf3ef;color:#102f2c;max-width:760px;margin:auto;padding:24px}input,select,button{padding:8px;margin:4px 0}td{padding:6px 14px 6px 0}</style></head><body class="users-page">
 <a href="/dashboard">Back to inventory</a><h1>Users</h1><p id="msg" role="status"></p>
 <form id="f"><input name="username" placeholder="Username" required><input name="email" type="email" placeholder="Email" required>
-<input name="password" type="password" placeholder="Password (12+)" minlength="12" required><select name="role"><option>Employee</option><option>Manager</option><option>Admin</option></select><button>Add user</button></form>
+<input name="password" type="password" placeholder="Password (12+)" minlength="12" required><select name="role"><option>Staff</option><option>Manager</option><option>Admin</option></select><button>Add user</button></form>
 <table id="list"></table><script>
 const msg = t => document.getElementById('msg').textContent = t;
 async function call(url, body){
