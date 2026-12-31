@@ -1,0 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Figtree:wght@400;600&display=swap");
+body{margin:0;font:16px/1.5 Figtree,system-ui,sans-serif;background:#f6f8f8;color:#102a33}
+header{background:#0b3440;color:#fff;padding:28px max(20px,calc(50% - 520px)) 40px}
+header a{color:#a8e0d1;font-weight:600}h1{font:500 clamp(36px,6vw,64px)/1.05 Newsreader,serif;margin:36px 0 10px;max-width:16ch}
+h2{font:500 28px Newsreader,serif}
+header ol{display:flex;flex-wrap:wrap;gap:12px 36px;padding:20px 0 0 18px;margin:24px 0 0;border-top:1px solid #ffffff33}
+main{max-width:1040px;margin:auto;padding:24px 20px 100px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #d5e2e2;border-radius:6px;padding:20px;margin-bottom:8px}
+input,textarea,select{box-sizing:border-box;width:100%;padding:12px;margin:6px 0;border:1px solid #9db8ba;border-radius:4px;font:inherit}
+button{background:#0f766e;color:#fff;border:0;border-radius:4px;padding:12px 24px;margin:8px 6px 0 0;font:600 16px Figtree,sans-serif;cursor:pointer}
+button:hover{background:#0b5c56}:focus-visible{outline:3px solid #f2a93b}
+#msg:not(:empty){position:fixed;right:16px;bottom:16px;max-width:320px;background:#102a33;color:#fff;padding:14px 18px;border-radius:6px;border-left:4px solid #f2a93b}

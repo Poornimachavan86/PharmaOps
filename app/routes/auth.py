@@ -1,8 +1,9 @@
 
+import time
 from functools import wraps
 
-from flask import Blueprint, jsonify, request, session
-from werkzeug.security import check_password_hash
+from flask import Blueprint, current_app, jsonify, request, session
+from werkzeug.security import check_password_hash, generate_password_hash
 
 from app.extensions import db
 from app.models import User
@@ -44,6 +45,56 @@ def login_required(view):
         return view(*args, **kwargs)
 
     return wrapped
+
+
+@auth_bp.route("/csrf", methods=["GET"])
+def csrf():
+    token = session.get("_csrf_token")
+    if not token:
+        import secrets
+        token = secrets.token_urlsafe(32)
+        session["_csrf_token"] = token
+    return jsonify({"csrf_token": token}), 200
+
+
+@auth_bp.route("/register", methods=["POST"])
+def register():
+    data = request.get_json(silent=True) or {}
+    username = str(data.get("username") or "").strip()
+    email = str(data.get("email") or "").strip().lower()
+    password = data.get("password")
+    if not username or "@" not in email or not isinstance(password, str) or len(password) < 12:
+        return jsonify({"error": "Enter a username, valid email and a 12+ character password."}), 400
+    if User.query.filter(db.or_(User.username == username, User.email == email)).first():
+        return jsonify({"error": "That username or email already exists."}), 409
+    user = User(username=username, email=email, role="Customer",
+                password_hash=generate_password_hash(password))
+    db.session.add(user)
+    db.session.commit()
+    return jsonify({"message": "Customer account created.", "user": {
+        "id": user.id, "username": user.username, "email": user.email, "role": user.role
+    }}), 201
+
+
+@auth_bp.route("/profile", methods=["GET", "PUT"])
+@login_required
+def profile():
+    user = get_current_user()
+    if request.method == "GET":
+        return jsonify({"user": {
+            "id": user.id, "username": user.username, "email": user.email,
+            "role": user.role, "department": user.department,
+            "location": user.location, "phone": user.phone, "address": user.address,
+        }}), 200
+    data = request.get_json(silent=True) or {}
+    for field in ("department", "location", "phone", "address"):
+        if field in data:
+            value = data[field]
+            if value is not None and not isinstance(value, str):
+                return jsonify({"error": f"{field} must be text."}), 400
+            setattr(user, field, value.strip() if isinstance(value, str) else None)
+    db.session.commit()
+    return jsonify({"message": "Profile updated."}), 200
 
 
 def role_required(*allowed_roles):
@@ -89,6 +140,14 @@ def login():
             "error": "Password is required."
         }), 400
 
+    failures = current_app.extensions.setdefault("login_failures", {})
+    key = (request.remote_addr, username.strip().lower())
+    now = time.time()
+    recent = [t for t in failures.get(key, []) if now - t < 300]
+    if len(recent) >= 5:
+        return jsonify({"error": "Too many attempts. Try again in 5 minutes."}), 429
+    failures[key] = recent + [now]
+
     user = User.query.filter_by(
         username=username.strip()
     ).first()
@@ -103,6 +162,7 @@ def login():
             "error": "Invalid username or password."
         }), 401
 
+    failures.pop(key, None)
     session.clear()
     session["user_id"] = user.id
     session.permanent = True

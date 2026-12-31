@@ -7,14 +7,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements.txt .
+
 RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY run.py config.py ./
 
 RUN mkdir -p /app/instance /data
-VOLUME ["/data"]
 
-EXPOSE 5000
+EXPOSE 10000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "60", "run:app"]
+CMD ["sh", "-c", "python -c 'from run import app; from app.extensions import db; ctx=app.app_context(); ctx.push(); db.create_all(); ctx.pop()' && exec gunicorn --bind 0.0.0.0:${PORT:-10000} --workers 1 --timeout 60 run:app"]

@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/css/store.css"><link rel="stylesheet" href="/static/css/premium.css"><title>PharmaOps medicine orders</title></head><body class="store-page">
+<header><b>PharmaOps</b> · <a href="/">Staff login</a><h1>Your medicines, checked before they leave.</h1><p>Upload a prescription. Our team reviews every order.</p><ol><li>Choose medicines</li><li>Upload prescription</li><li>Pharmacy approves</li><li>We dispatch</li></ol></header>
+<main><section class="card" id="account"><h2>Customer account</h2><p id="account-msg" role="status"></p>
+<form id="register"><input name="username" placeholder="Username" required><input name="email" type="email" placeholder="Email" required><input name="password" type="password" minlength="12" placeholder="Password (12+ characters)" required><button>Create account</button></form>
+<form id="customer-login"><input name="username" placeholder="Username" required><input name="password" type="password" required><button>Log in</button></form>
+<button id="history" type="button">My order history</button><div id="history-list"></div></section>
+<form id="f"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h2>Choose medicines</h2><div id="items" class="grid"></div>
+<h2>Delivery details</h2><div class="card"><input name="name" placeholder="Full name" required><input name="phone" placeholder="10 digit phone" pattern="[0-9]{10}" required><textarea name="address" placeholder="Delivery address" minlength="10" required></textarea>
+<label>Prescription (JPG, PNG or PDF, up to 5 MB)<input type="file" name="prescription" accept=".jpg,.jpeg,.png,.pdf" required></label>
+<select name="payment"><option value="COD">Cash on delivery</option></select><button>Place order</button><p id="msg" role="status"></p></div></form></main>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script><script>
+const msg=t=>document.getElementById('msg').textContent=t, box=document.getElementById('items');
+let csrf=document.querySelector('[name=csrf_token]').value;
+async function customerApi(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':csrf},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||d.message);return d}
+register.onsubmit=async e=>{e.preventDefault();try{const b=Object.fromEntries(new FormData(register));await customerApi('/api/auth/register',b);account-msg.textContent='Account created. Log in below.'}catch(x){account-msg.textContent=x.message}};
+customer-login.onsubmit=async e=>{e.preventDefault();try{const b=Object.fromEntries(new FormData(customer-login));const d=await customerApi('/api/auth/login',b);account-msg.textContent='Logged in as '+d.user.username}catch(x){account-msg.textContent=x.message}};
+history.onclick=async()=>{const r=await fetch('/api/orders',{credentials:'same-origin'});const d=await r.json();history-list.textContent=r.ok?d.orders.map(o=>o.code+' · '+o.status+' · Rs '+o.total).join('\\n'):(d.error||'Log in first.')};
+fetch('/api/shop/catalog').then(r=>r.json()).then(d=>{
+ if(d.online) f.payment.add(new Option('UPI or card (Razorpay)','ONLINE'));
+ if(!d.items.length) box.textContent='No medicines are listed for sale yet.';
+ for(const m of d.items){const l=document.createElement('label');l.className='card';
+  l.textContent=m.name+' · Rs '+m.price+(m.available?'':' (out of stock)');
+  const q=document.createElement('input');q.type='number';q.min=0;q.max=20;q.value=0;q.dataset.id=m.id;q.disabled=!m.available;l.append(q);box.append(l);}});
+f.onsubmit=async e=>{e.preventDefault();const data=new FormData(f),items={};
+ box.querySelectorAll('input').forEach(i=>{if(+i.value>0)items[i.dataset.id]=+i.value});data.set('items',JSON.stringify(items));
+ const r=await fetch('/api/shop/orders',{method:'POST',body:data});const d=await r.json().catch(()=>({error:'File too large or server error.'}));
+ if(!r.ok)return msg(d.error);msg('Order '+d.code+' received. Total Rs '+d.total+'.');f.reset();
+ if(d.gateway_id&&window.Razorpay)new Razorpay({key:d.key,order_id:d.gateway_id,name:'PharmaOps',handler:async p=>{
+  const v=await fetch('/api/shop/verify',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':document.querySelector('[name=csrf_token]').value},body:JSON.stringify(p)});
+  msg(v.ok?'Payment received for '+d.code:'Payment could not be verified.')}}).open();};
+</script></body></html>

@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/css/store.css"><link rel="stylesheet" href="/static/css/premium.css"><title>PharmaOps orders</title></head><body class="orders-page">
+<header><a href="/dashboard">Back to inventory</a><h1>Customer orders</h1></header><main><p id="msg" role="status"></p>
+<form id="pf" class="card"><b>Sell a medicine online (manager or admin)</b><input name="medicine_id" type="number" placeholder="Medicine ID" required><input name="price" type="number" min="1" placeholder="Price in Rs" required><button>Save price</button></form><div id="list"></div></main>
+<script>
+const msg=t=>document.getElementById('msg').textContent=t;
+const post=(u,b)=>fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function load(){const r=await fetch('/api/orders');if(!r.ok)return msg('Log in on the inventory page first.');
+ const {orders}=await r.json();document.getElementById('list').replaceChildren(...orders.map(o=>{const c=document.createElement('div');c.className='card';
+  for(const t of [o.code+' · '+o.status+' · Rs '+o.total+' · '+o.payment+(o.paid?' paid':''),o.name+', '+o.phone+', '+o.address,o.items.map(i=>i.name+' x'+i.qty).join(', ')]){const p=document.createElement('p');p.textContent=t;c.append(p)}
+  const a=document.createElement('a');a.href=`/api/orders/${o.id}/prescription`;a.target='_blank';a.textContent='View prescription';c.append(a,document.createElement('br'));
+  for(const s of o.status==='Pending'?['approve','reject']:o.status==='Approved'?['dispatch']:[]){const b=document.createElement('button');b.textContent=s;
+   b.onclick=async()=>{const res=await post(`/api/orders/${o.id}/${s}`,{});msg(res.ok?'Order updated.':(await res.json()).error);load()};c.append(b)}
+  return c}))}
+pf.onsubmit=async e=>{e.preventDefault();const r=await post('/api/shop/prices',{medicine_id:+pf.medicine_id.value,price:+pf.price.value});msg(r.ok?'Price saved.':(await r.json()).error)};
+load();setInterval(load,15000);
+</script></body></html>

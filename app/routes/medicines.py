@@ -1,10 +1,10 @@
 
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, g, request, jsonify
 from sqlalchemy import or_
 
 from app.extensions import db
 from app.models import Medicine, Supplier
-from app.security import admin_required, login_required
+from app.security import admin_required, manager_required, roles_required
 
 
 medicines_bp = Blueprint(
@@ -40,7 +40,7 @@ def medicine_to_dict(medicine):
 
 # CREATE MEDICINE
 @medicines_bp.route("", methods=["POST"])
-@admin_required
+@manager_required
 def add_medicine():
 
     data = request.get_json(silent=True) or {}
@@ -174,7 +174,7 @@ def get_medicine(medicine_id):
 
 # UPDATE MEDICINE
 @medicines_bp.route("/<int:medicine_id>", methods=["PUT"])
-@admin_required
+@roles_required("Admin", "Manager", "Staff")
 def update_medicine(medicine_id):
 
     medicine = Medicine.query.filter_by(
@@ -188,13 +188,16 @@ def update_medicine(medicine_id):
         }), 404
 
     data = request.get_json(silent=True) or {}
+    role = g.current_user.role.lower()
+    if role == "staff" and any(k in data for k in ("name", "supplier_id", "reorder_level")):
+        return jsonify({"error": "Staff may only update medicine descriptions and classifications."}), 403
 
     allowed_fields = [
         "name",
         "generic_name",
         "category",
         "manufacturer"
-    ]
+    ] if role != "staff" else ["generic_name", "category", "manufacturer"]
 
     for field in allowed_fields:
 

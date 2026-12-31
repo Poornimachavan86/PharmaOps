@@ -4,13 +4,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PharmaOps | Inventory Management</title>
+    <title>PharmaOps | Inventory Management · v2</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
 </head>
 
-<body>
+<body class="dashboard-page">
 
 <div id="login-overlay" class="login-overlay">
     <div class="login-card">
@@ -36,13 +38,17 @@
             <div class="brand-icon">P</div>
             <div>
                 <h2>PharmaOps</h2>
-                <small>Inventory Management</small>
+                <small>Inventory Management · v2</small>
             </div>
         </div>
 
         <div class="nav-label">MAIN MENU</div>
 
         <nav>
+<a class="nav-item" href="/orders">Customer orders</a>
+<a class="nav-item" href="/shop">Online shop</a>
+<a class="nav-item" href="/analytics">Stock flow</a><a class="nav-item" href="/forecast">Demand forecast</a>
+<a class="nav-item" href="/users">Users (admin)</a>
             <button class="nav-item active" data-page="dashboard">
                 <span>▦</span> Dashboard
             </button>
@@ -609,5 +615,8 @@
 
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 
+<script src="/static/js/notify.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="/static/js/motion.js"></script>
 </body>
 </html>

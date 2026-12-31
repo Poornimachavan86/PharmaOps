@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PharmaOps stock flow</title>
+<link rel="stylesheet" href="/static/css/premium.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+body{margin:0;padding:24px;min-height:100vh;color:#e9f4ef;font:15px "Schibsted Grotesk",sans-serif;background:radial-gradient(circle at 85% 0,#1d6b62,transparent 45%),#07302e}
+main{max-width:1100px;margin:auto}a{color:#8fe0c4}h1{font-size:clamp(30px,5vw,52px);margin:8px 0}
+section{background:#ffffff14;border:1px solid #ffffff2b;backdrop-filter:blur(16px);border-radius:14px;padding:18px;margin-top:18px}
+select{padding:6px;border-radius:6px}.row{display:grid;grid-template-columns:minmax(120px,1fr) 3fr 110px;gap:12px;align-items:center;margin:10px 0}
+.track{height:10px;background:#ffffff1f}.bar{height:10px}
+</style></head><body class="analytics-page"><main>
+<a href="/dashboard">Back to inventory</a><h1>Stock flow and runway</h1>
+<label>Period <select id="days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></label>
+<span id="status" role="status"></span>
+<section><canvas id="chart" height="110"></canvas></section>
+<section><h2>Which medicines run out first</h2><div id="cover"></div></section></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+let chart, first = true;
+const $ = id => document.getElementById(id);
+async function load(){
+  try{
+    const r = await fetch('/api/analytics/timeseries?days=' + $('days').value);
+    if(r.status === 401){ $('status').textContent = ' Log in on the inventory page first.'; return; }
+    if(!r.ok) throw 0;
+    const d = await r.json();
+    const sets = [['Received','#8fe0c4',d.incoming],['Dispensed','#ffb547',d.outgoing]]
+      .map(([label,c,data]) => ({label,data,borderColor:c,backgroundColor:c,tension:.25,pointRadius:0}));
+    if(chart){ chart.data = {labels:d.labels,datasets:sets}; chart.update(); }
+    else chart = new Chart($('chart'),{type:'line',data:{labels:d.labels,datasets:sets},options:{color:'#e9f4ef',interaction:{mode:'index',intersect:false},scales:{x:{ticks:{color:'#bcd'}},y:{beginAtZero:true,ticks:{color:'#bcd'}}}}});
+    $('cover').replaceChildren(...d.cover.map(m => {
+      const row = document.createElement('div'); row.className = 'row';
+      const name = document.createElement('span'); name.textContent = m.medicine;
+      const track = document.createElement('div'); track.className = 'track';
+      const bar = document.createElement('div'); bar.className = 'bar';
+      const n = m.days_left;
+      bar.style.width = (n === null ? 100 : Math.min(n,60)/60*100) + '%';
+      bar.style.background = n === null ? '#789' : n < 7 ? '#ff6b57' : n < 21 ? '#ffb547' : '#8fe0c4';
+      track.append(bar);
+      const days = document.createElement('span'); days.textContent = n === null ? 'No usage' : n + ' days left';
+      row.append(name,track,days); return row;
+    }));
+    if(first && window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches) gsap.from('.bar',{width:0,duration:.8,stagger:.06});
+    first = false;
+    $('status').textContent = ' Updated ' + new Date().toLocaleTimeString();
+  }catch(e){ $('status').textContent = ' Could not load data. Retrying.'; }
+}
+$('days').onchange = load; load(); setInterval(load, 10000);
+</script></body></html>

@@ -54,3 +54,4 @@ def roles_required(*roles):
 
 
 admin_required = roles_required("admin")
+manager_required = roles_required("admin", "manager")

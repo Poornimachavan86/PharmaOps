@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/static/css/store.css"><link rel="stylesheet" href="/static/css/premium.css"><title>Demand forecast</title></head><body class="forecast-page">
+<header><a href="/dashboard">Back to dashboard</a><h1>What to restock next</h1><p id="info">Sales expected over the next 14 days.</p></header>
+<main><div id="list" class="grid"></div><p id="msg" role="status"></p></main><script>
+const $=i=>document.getElementById(i);
+fetch('/api/forecast').then(r=>r.json()).then(d=>{if(d.error)return $('msg').textContent=d.error;
+$('info').textContent=`Trained ${d.trained_on}. Average daily error ${d.mae} units, against ${d.baseline_mae} for a simple average.`;
+for(const m of d.items){const c=document.createElement('div');c.className='card';c.textContent=`${m.name}: ${m.stock} in stock, ${m.need} expected. `+(m.order?`Order ${m.order}.`:'Enough stock.');$('list').append(c)}
+const n=d.items.filter(m=>m.order).length;if(n)$('msg').textContent=`${n} medicine(s) need restocking.`});
+</script></body></html>

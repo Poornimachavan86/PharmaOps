@@ -8,6 +8,16 @@
 
 const API = "";
 let currentUser = null;
+let csrfToken = null;
+
+async function ensureCsrf() {
+    if (!csrfToken) {
+        const response = await fetch("/api/auth/csrf", {credentials: "same-origin"});
+        const data = await response.json();
+        csrfToken = data.csrf_token;
+    }
+    return csrfToken;
+}
 
 
 async function initializeAuthentication() {
@@ -29,7 +39,7 @@ async function initializeAuthentication() {
 
 
 function applyRoleVisibility() {
-    const isAdmin = currentUser?.role?.toLowerCase() === "admin";
+    const isAdmin = ["admin", "manager"].includes(currentUser?.role?.toLowerCase());
     document.querySelectorAll(
         "#add-medicine-form button, #add-supplier-form button, #add-batch-form button"
     ).forEach(element => {
@@ -42,6 +52,10 @@ function applyRoleVisibility() {
 
 async function apiRequest(url, options = {}) {
 
+    const method = (options.method || "GET").toUpperCase();
+    if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+        options.headers = {...(options.headers || {}), "X-CSRF-Token": await ensureCsrf()};
+    }
     const response = await fetch(API + url, {
         credentials: "same-origin",
         ...options,
@@ -179,7 +193,7 @@ function showPage(pageName) {
         page.classList.remove("active");
     });
 
-    document.querySelectorAll(".nav-item").forEach(button => {
+    document.querySelectorAll(".nav-item[data-page]").forEach(button => {
         button.classList.remove("active");
     });
 
@@ -224,7 +238,7 @@ function showPage(pageName) {
 }
 
 
-document.querySelectorAll(".nav-item").forEach(button => {
+document.querySelectorAll(".nav-item[data-page]").forEach(button => {
 
     button.addEventListener("click", () => {
         showPage(button.dataset.page);
@@ -646,6 +660,7 @@ document.getElementById("logout-button")
             document.getElementById("current-user-label").textContent = "";
             document.getElementById("login-overlay").classList.remove("hidden");
             showToast("Logged out successfully.");
+            window.location.href = "/";
         } catch (error) {
             showError(error);
         }

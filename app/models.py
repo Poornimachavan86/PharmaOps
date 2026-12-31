@@ -32,6 +32,11 @@ class User(db.Model):
         nullable=False
     )
 
+    department = db.Column(db.String(80))
+    location = db.Column(db.String(120))
+    phone = db.Column(db.String(20))
+    address = db.Column(db.String(300))
+
     created_at = db.Column(
         db.DateTime,
         default=datetime.utcnow

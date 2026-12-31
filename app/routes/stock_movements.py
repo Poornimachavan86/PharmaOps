@@ -4,7 +4,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 from app.models import Batch, StockMovement
-from app.routes.auth import get_current_user, login_required
+from app.routes.auth import get_current_user, login_required, role_required
 
 
 stock_movements_bp = Blueprint(
@@ -88,7 +88,7 @@ def persist_movement(batch, user, quantity, movement_type, notes):
 
 
 @stock_movements_bp.route("/add", methods=["POST"])
-@login_required
+@role_required("Admin", "Manager", "Staff")
 def add_stock():
     values, error_response, status = read_movement_data()
     if error_response:
@@ -122,7 +122,7 @@ def add_stock():
 
 
 @stock_movements_bp.route("/reduce", methods=["POST"])
-@login_required
+@role_required("Admin", "Manager", "Staff")
 def reduce_stock():
     values, error_response, status = read_movement_data()
     if error_response:

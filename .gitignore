@@ -7,3 +7,9 @@ instance/
 logs/
 .pytest_cache/
 .coverage
+
+*.db
+backups/
+backup_before_auth/
+*.tfstate*
+.terraform/

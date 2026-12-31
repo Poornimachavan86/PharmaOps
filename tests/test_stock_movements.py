@@ -3,24 +3,8 @@ from datetime import date
 import pytest
 from werkzeug.security import generate_password_hash
 
-from app import create_app
 from app.extensions import db
 from app.models import Batch, Medicine, StockMovement, User
-
-
-@pytest.fixture
-def app():
-    app = create_app({
-        "TESTING": True,
-        "SECRET_KEY": "test-secret",
-        "SQLALCHEMY_DATABASE_URI": "sqlite://",
-    })
-    yield app
-
-    with app.app_context():
-        db.session.remove()
-        db.drop_all()
-        db.engine.dispose()
 
 
 @pytest.fixture
