@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pharmaops}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pharmaops}}
+  template:
+    metadata: {labels: {app: pharmaops}}
+    spec:
+      containers:
+        - name: app
+          image: pharmaops:local
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: 10000}]
+          env:
+            - name: SECRET_KEY
+              valueFrom: {secretKeyRef: {name: pharmaops, key: SECRET_KEY}}
+          readinessProbe: {httpGet: {path: /health, port: 10000}}
+          livenessProbe: {httpGet: {path: /health, port: 10000}, initialDelaySeconds: 20}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: pharmaops}
+spec:
+  selector: {app: pharmaops}
+  ports: [{port: 80, targetPort: 10000}]

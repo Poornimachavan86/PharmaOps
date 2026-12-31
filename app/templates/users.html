@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PharmaOps users</title>
+<link rel="stylesheet" href="/static/css/premium.css">
+<style>body{font:15px sans-serif;background:#eaf3ef;color:#102f2c;max-width:760px;margin:auto;padding:24px}input,select,button{padding:8px;margin:4px 0}td{padding:6px 14px 6px 0}</style></head><body class="users-page">
+<a href="/dashboard">Back to inventory</a><h1>Users</h1><p id="msg" role="status"></p>
+<form id="f"><input name="username" placeholder="Username" required><input name="email" type="email" placeholder="Email" required>
+<input name="password" type="password" placeholder="Password (12+)" minlength="12" required><select name="role"><option>Employee</option><option>Manager</option><option>Admin</option></select><button>Add user</button></form>
+<table id="list"></table><script>
+const msg = t => document.getElementById('msg').textContent = t;
+async function call(url, body){
+  const r = await fetch(url, body === undefined ? {} : {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const d = await r.json(); if(!r.ok) msg(d.error); return r.ok ? d : null;
+}
+async function load(){
+  const d = await call('/api/users'); if(!d) return;
+  document.getElementById('list').replaceChildren(...d.users.map(u => {
+    const tr = document.createElement('tr');
+    for(const v of [u.username,u.role,u.is_active?'Active':'Disabled']) tr.insertCell().textContent = v;
+    const b = document.createElement('button'); b.textContent = u.is_active?'Disable':'Enable';
+    b.onclick = async () => { if(await call(`/api/users/${u.id}/toggle`,{})) load(); };
+    tr.insertCell().append(b); return tr;
+  }));
+}
+f.onsubmit = async e => { e.preventDefault(); if(await call('/api/users', Object.fromEntries(new FormData(f)))){ f.reset(); msg('User added.'); load(); } };
+load();
+</script></body></html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>PharmaOps | Healthcare inventory and pharmacy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/premium.css') }}">
+</head>
+<body class="public-home">
+  <header class="public-nav">
+    <a class="brand" href="/"><span>P</span><b>PharmaOps</b></a>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#technology">Technology</a>
+      <a href="/shop">Medicine shop</a>
+      <button class="nav-login" data-open-login>Staff / Admin login</button>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Healthcare operations, connected</span>
+        <h1>Pharmaceutical inventory that stays accurate, secure and ready.</h1>
+        <p>PharmaOps connects medicine stock, batches, suppliers, customer orders, prescriptions and operational reporting in one practical platform.</p>
+        <div class="hero-actions">
+          <a class="primary" href="/shop">Browse medicines</a>
+          <button class="secondary" data-open-login>Login to operations</button>
+        </div>
+      </div>
+      <div class="hero-panel">
+        <b>Live operations</b>
+        <span>Inventory health</span>
+        <strong>Connected</strong>
+        <small>Stock, expiry, suppliers, orders and reports</small>
+      </div>
+    </section>
+    <section id="services" class="service-grid">
+      <article><span>01</span><h2>Medicine catalogue</h2><p>Search medicines, check availability and place a prescription-aware order.</p></article>
+      <article><span>02</span><h2>Inventory control</h2><p>Track batches, expiry dates, stock movements and reorder levels.</p></article>
+      <article><span>03</span><h2>Operational reporting</h2><p>Use stock flow, forecasts and health checks for faster decisions.</p></article>
+    </section>
+    <section id="technology" class="technology">
+      <div><span class="eyebrow">DevOps focus</span><h2>Built for reliable delivery.</h2></div>
+      <p>Automated tests, security scans, Docker packaging, GitHub Actions, GHCR publishing and health checks support the application lifecycle.</p>
+    </section>
+  </main>
+  <footer><b>PharmaOps</b><span>Healthcare inventory and pharmacy operations</span></footer>
+  <dialog id="login-dialog">
+    <form method="dialog" id="login-form">
+      <button class="dialog-close" value="cancel" aria-label="Close">×</button>
+      <span class="eyebrow">Operations login</span>
+      <h2>Welcome back</h2>
+      <p>Admin, Manager and Staff accounts open the operational dashboard. Customer accounts open the medicine shop.</p>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit">Login</button>
+      <p id="login-message" role="status"></p>
+    </form>
+  </dialog>
+  <script>
+    const dialog=document.getElementById('login-dialog'), form=document.getElementById('login-form');
+    document.querySelectorAll('[data-open-login]').forEach(b=>b.addEventListener('click',()=>dialog.showModal()));
+    form.addEventListener('submit',async e=>{
+      e.preventDefault(); const data=Object.fromEntries(new FormData(form));
+      const r=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':data.csrf_token},body:JSON.stringify(data)});
+      const d=await r.json(); document.getElementById('login-message').textContent=d.error||d.message||'';
+      if(r.ok) location.href=d.user.role.toLowerCase()==='customer'?'/shop':'/dashboard';
+    });
+  </script>
+</body>
+</html>
